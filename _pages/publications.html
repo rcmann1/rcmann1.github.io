@@ -1,0 +1,67 @@
+---
+layout: archive
+title: "Research"
+permalink: /publications/
+author_profile: true
+---
+
+{% include base_path %}
+
+<p>My research uses historical and administrative data to study discrimination and inequality in the labor market.</p>
+
+{% comment %}
+  Sections are set here, not in _config.yml. Each entry in _publications/
+  sets `category:` to one of the keys below. Entries are sorted newest first
+  by `date:`. Optional front matter per entry:
+    coauthors: markdown string, e.g. "[Helen Burkhardt](https://...)"
+    status:    e.g. "Draft available on request", "Revise & resubmit, JOLE"
+    paperurl / slidesurl: links shown under the entry
+{% endcomment %}
+
+{% assign sections = "working papers|Works in Progress;earlier|Earlier Work" | split: ";" %}
+
+<style>
+  .pub-list { margin-bottom: 2em; }
+  .pub-item { margin: 0 0 1.4em 0; }
+  .pub-item h3 { margin: 0 0 .2em 0; font-size: 1.05em; }
+  .pub-meta { margin: 0 0 .3em 0; font-size: .9em; }
+  .pub-meta .pub-status { font-style: italic; }
+  .pub-item details { font-size: .9em; }
+  .pub-item details summary { cursor: pointer; }
+  .pub-item details p { margin: .4em 0 0 0; }
+  .pub-links { font-size: .9em; margin: .3em 0 0 0; }
+</style>
+
+{% for s in sections %}
+  {% assign parts = s | split: "|" %}
+  {% assign key = parts[0] %}
+  {% assign heading = parts[1] %}
+  {% assign pubs = site.publications | where: "category", key | sort: "date" | reverse %}
+  {% if pubs.size > 0 %}
+<h2>{{ heading }}</h2>
+<div class="pub-list">
+    {% for post in pubs %}
+  <div class="pub-item">
+    <h3><a href="{{ base_path }}{{ post.url }}">{{ post.title }}</a></h3>
+    {% if post.coauthors or post.status %}
+    <p class="pub-meta">
+      {% if post.coauthors %}with {{ post.coauthors | markdownify | remove: "<p>" | remove: "</p>" | strip }}{% endif %}{% if post.coauthors and post.status %} &middot; {% endif %}{% if post.status %}<span class="pub-status">{{ post.status }}</span>{% endif %}
+    </p>
+    {% endif %}
+    {% assign body = post.content | strip %}
+    {% if body != "" %}
+    <details>
+      <summary>Abstract</summary>
+      {{ post.content }}
+    </details>
+    {% endif %}
+    {% if post.paperurl or post.slidesurl %}
+    <p class="pub-links">
+      {% if post.paperurl %}<a href="{{ post.paperurl }}">Paper</a>{% endif %}{% if post.paperurl and post.slidesurl %} | {% endif %}{% if post.slidesurl %}<a href="{{ post.slidesurl }}">Slides</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+    {% endfor %}
+</div>
+  {% endif %}
+{% endfor %}
