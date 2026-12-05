@@ -1,0 +1,78 @@
+---
+layout: archive
+title: "CV"
+permalink: /cv/
+author_profile: true
+redirect_from:
+  - /resume
+---
+
+{% include base_path %}
+{% assign cv_file = "/files/CV_202507.pdf" %}
+
+<p><a href="{{ base_path }}{{ cv_file }}" class="btn btn--inverse" download>Download CV (PDF)</a></p>
+
+<div id="cv-viewer" data-src="{{ base_path }}{{ cv_file }}">
+  <noscript>
+    <iframe src="{{ base_path }}{{ cv_file }}" title="CV" style="width:100%;height:1100px;border:0;"></iframe>
+  </noscript>
+</div>
+
+<style>
+  #cv-viewer canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 1.25em 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function () {
+  var box = document.getElementById("cv-viewer");
+  var src = box.getAttribute("data-src");
+
+  function fallback() {
+    box.innerHTML = '<iframe src="' + src + '" title="CV" style="width:100%;height:1100px;border:0;"></iframe>';
+  }
+  if (!window.pdfjsLib) { fallback(); return; }
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  var pdf = null, lastWidth = 0;
+
+  function render() {
+    var width = box.clientWidth;
+    if (!pdf || width === lastWidth) return;
+    lastWidth = width;
+    var ratio = window.devicePixelRatio || 1;
+    box.innerHTML = "";
+    var chain = Promise.resolve();
+    for (var i = 1; i <= pdf.numPages; i++) {
+      (function (n) {
+        chain = chain.then(function () { return pdf.getPage(n); }).then(function (page) {
+          var scale = width / page.getViewport({ scale: 1 }).width;
+          var vp = page.getViewport({ scale: scale * ratio });
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.floor(vp.width);
+          canvas.height = Math.floor(vp.height);
+          canvas.setAttribute("aria-label", "CV page " + n);
+          box.appendChild(canvas);
+          return page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        });
+      })(i);
+    }
+    chain.catch(fallback);
+  }
+
+  pdfjsLib.getDocument(src).promise.then(function (doc) {
+    pdf = doc;
+    render();
+    var t;
+    window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(render, 200); });
+  }).catch(fallback);
+})();
+</script>
